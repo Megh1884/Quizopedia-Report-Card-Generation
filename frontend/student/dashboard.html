@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard – Quizopedia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 transition-colors" style="font-family: 'Inter', sans-serif;">
+  <script src="/static/js/theme.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', function(){ initTheme(); });</script>
+  <header class="bg-white dark:bg-gray-900 border-b border-slate-200 dark:border-gray-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/student/" class="text-xl font-bold text-primary-600 dark:text-primary-400">Quizopedia</a>
+      <nav class="flex items-center gap-4">
+        <a href="/student/" class="nav-link active px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">Dashboard</a>
+        <a href="/student/quizzes/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">Quizzes</a>
+        <a href="/student/attempts/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">My Attempts</a>
+        <a href="/student/report-cards/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">Report Cards</a>
+        <a href="/" class="px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">Home</a>
+        <div id="themeToggleContainer"></div>
+        <span class="text-sm text-gray-500 dark:text-gray-400" id="userName"></span>
+        <button type="button" id="logoutBtn" class="text-sm text-red-600 dark:text-red-400 hover:underline">Logout</button>
+      </nav>
+    </div>
+  </header>
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6">Student Dashboard</h1>
+    <div id="dashboardError" class="text-red-600 dark:text-red-400 mb-4 hidden"></div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <a href="/student/quizzes/" class="card-hover block p-6 bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm hover:shadow-md">
+        <div class="text-primary-600 dark:text-primary-400 font-semibold mb-1">Available Quizzes</div>
+        <div class="text-3xl font-bold text-gray-800 dark:text-gray-100" id="statQuizzes">–</div>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Take new assessments</p>
+      </a>
+      <a href="/student/attempts/" class="card-hover block p-6 bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm hover:shadow-md">
+        <div class="text-primary-600 dark:text-primary-400 font-semibold mb-1">My Attempts</div>
+        <div class="text-3xl font-bold text-gray-800 dark:text-gray-100" id="statAttempts">–</div>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">View past attempts</p>
+      </a>
+      <a href="/student/report-cards/" class="card-hover block p-6 bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm hover:shadow-md">
+        <div class="text-primary-600 dark:text-primary-400 font-semibold mb-1">Report Cards</div>
+        <div class="text-3xl font-bold text-gray-800 dark:text-gray-100" id="statReports">–</div>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Performance summary</p>
+      </a>
+      <div class="p-6 bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm">
+        <div class="text-primary-600 dark:text-primary-400 font-semibold mb-1">Quick Action</div>
+        <a href="/student/report-cards/" id="generateReportBtn" class="inline-block mt-2 btn-primary rounded-lg py-2 px-4 text-sm">Generate Report Card</a>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">Create a new report from your data</p>
+      </div>
+    </div>
+    <section class="bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm overflow-hidden">
+      <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-100 px-6 py-4 border-b border-slate-200 dark:border-gray-700">Recent Attempts</h2>
+      <div class="p-6">
+        <div id="recentAttempts">Loading...</div>
+      </div>
+    </section>
+  </main>
+  <script src="/static/js/api.js"></script>
+  <script>
+    (function () {
+      if (!getToken() || !getUser()) { redirectToLogin(); return; }
+      const user = getUser();
+      var role = (user && user.role) ? user.role : 'student';
+      if (role === 'admin') { window.location.href = '/app/admin/'; return; }
+      document.getElementById('userName').textContent = user.first_name || user.username;
+
+      document.getElementById('logoutBtn').addEventListener('click', function () {
+        clearAuth();
+        window.location.href = '/';  /* Home page */
+      });
+      if (typeof renderThemeToggle === 'function') renderThemeToggle('themeToggleContainer');
+
+      async function loadDashboard() {
+        const errEl = document.getElementById('dashboardError');
+        try {
+          const [quizzes, attempts, reports] = await Promise.all([
+            apiGet('/quizzes/').catch(() => []),
+            apiGet('/attempts/my/').catch(() => []),
+            apiGet('/report-cards/my/').catch(() => []),
+          ]);
+          document.getElementById('statQuizzes').textContent = Array.isArray(quizzes) ? quizzes.length : 0;
+          const attemptList = Array.isArray(attempts) ? attempts : [];
+          document.getElementById('statAttempts').textContent = attemptList.length;
+          const reportList = Array.isArray(reports) ? reports : [];
+          document.getElementById('statReports').textContent = reportList.length;
+
+          const recent = attemptList.slice(0, 5);
+          const html = recent.length
+            ? '<ul class="divide-y divide-slate-200">' + recent.map(a => `
+              <li class="py-3 flex justify-between items-center">
+                <span class="font-medium">${a.quiz_title || a.quiz}</span>
+                <span class="text-gray-600">${a.score}/${a.max_score} • ${a.quiz_category || ''}</span>
+              </li>
+            `).join('') + '</ul>'
+            : '<p class="text-gray-500">No attempts yet. <a href="/student/quizzes/" class="text-primary-600 hover:underline">Take a quiz</a>.</p>';
+          document.getElementById('recentAttempts').innerHTML = html;
+        } catch (e) {
+          errEl.textContent = e.message || 'Failed to load dashboard';
+          errEl.classList.remove('hidden');
+        }
+      }
+
+      document.getElementById('generateReportBtn').addEventListener('click', async function (e) {
+        e.preventDefault();
+        try {
+          await apiPost('/report-cards/generate/', {});
+          window.location.href = '/student/report-cards/';
+        } catch (err) {
+          alert(err.message || 'Failed to generate report');
+        }
+      });
+
+      loadDashboard();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+/* Quizopedia - Custom styles + Dark / Light theme */
+:root,
+[data-theme="light"] {
+  --primary: #4f46e5;
+  --primary-dark: #4338ca;
+  --accent: #06b6d4;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --surface: #f8fafc;
+  --card: #ffffff;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+}
+
+.dark,
+[data-theme="dark"] {
+  --surface: #0f172a;
+  --card: #1e293b;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.gradient-bg {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%);
+}
+
+.dark .gradient-bg,
+[data-theme="dark"] .gradient-bg-dark {
+  background: linear-gradient(135deg, #312e81 0%, #4c1d95 50%, #0e7490 100%);
+}
+
+.gradient-bg-dark {
+  background: linear-gradient(135deg, #312e81 0%, #4c1d95 50%, #0e7490 100%);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.dark .glass-card-dark,
+[data-theme="dark"] .glass-card-dark {
+  background: rgba(30, 41, 59, 0.95);
+  border: 1px solid rgba(71, 85, 105, 0.5);
+}
+
+.card-hover {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.25);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+  color: white;
+  font-weight: 600;
+  padding: 0.625rem 1.25rem;
+  border-radius: 0.5rem;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.btn-primary:hover {
+  opacity: 0.95;
+  transform: translateY(-1px);
+}
+
+.quiz-option {
+  transition: all 0.2s;
+  cursor: pointer;
+  border: 2px solid #e2e8f0;
+}
+.quiz-option:hover {
+  border-color: var(--primary);
+  background: #eef2ff;
+}
+.dark .quiz-option:hover,
+[data-theme="dark"] .quiz-option:hover {
+  background: rgba(79, 70, 229, 0.2);
+}
+.quiz-option.selected {
+  border-color: var(--primary);
+  background: #eef2ff;
+}
+.dark .quiz-option.selected,
+[data-theme="dark"] .quiz-option.selected {
+  background: rgba(79, 70, 229, 0.25);
+}
+
+.nav-link.active {
+  background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+  color: white !important;
+  border-radius: 0.5rem;
+}
+
+.grade-badge {
+  font-weight: 700;
+  font-size: 1.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+}
+.grade-a { background: #d1fae5; color: #065f46; }
+.grade-b { background: #dbeafe; color: #1e40af; }
+.grade-c { background: #fef3c7; color: #92400e; }
+.grade-f { background: #fee2e2; color: #991b1b; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}

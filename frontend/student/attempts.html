@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Attempts – Quizopedia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 transition-colors" style="font-family: 'Inter', sans-serif;">
+  <script src="/static/js/theme.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', function(){ initTheme(); });</script>
+  <header class="bg-white dark:bg-gray-900 border-b border-slate-200 dark:border-gray-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/student/" class="text-xl font-bold text-primary-600 dark:text-primary-400">Quizopedia</a>
+      <nav class="flex items-center gap-4">
+        <a href="/student/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">Dashboard</a>
+        <a href="/student/quizzes/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">Quizzes</a>
+        <a href="/student/attempts/" class="nav-link active px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300">My Attempts</a>
+        <a href="/student/report-cards/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">Report Cards</a>
+        <a href="/" class="px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">Home</a>
+        <div id="themeToggleContainer"></div>
+        <span class="text-sm text-gray-500 dark:text-gray-400" id="userName"></span>
+        <button type="button" id="logoutBtn" class="text-sm text-red-600 dark:text-red-400 hover:underline">Logout</button>
+      </nav>
+    </div>
+  </header>
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6">My Attempts</h1>
+    <div id="attemptError" class="text-red-600 dark:text-red-400 mb-4 hidden"></div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm overflow-hidden">
+      <table class="min-w-full divide-y divide-slate-200 dark:divide-gray-700">
+        <thead class="bg-slate-50 dark:bg-gray-700/50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quiz</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Score</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Submitted</th>
+          </tr>
+        </thead>
+        <tbody id="attemptList" class="divide-y divide-slate-200">
+          <tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">Loading...</td></tr>
+        </tbody>
+      </table>
+      <div id="emptyState" class="hidden px-6 py-12 text-center text-gray-500">
+        No attempts yet. <a href="/student/quizzes/" class="text-primary-600 hover:underline">Take a quiz</a>.
+      </div>
+    </div>
+  </main>
+  <script src="/static/js/api.js"></script>
+  <script>
+    (function () {
+      if (!getToken() || !getUser()) { redirectToLogin(); return; }
+      if (getUser().role === 'admin') { window.location.href = '/app/admin/'; return; }
+      document.getElementById('userName').textContent = getUser().first_name || getUser().username;
+      document.getElementById('logoutBtn').addEventListener('click', function () { clearAuth(); window.location.href = '/'; });
+      if (typeof renderThemeToggle === 'function') renderThemeToggle('themeToggleContainer');
+
+      async function load() {
+        try {
+          const list = await apiGet('/attempts/my/');
+          const arr = Array.isArray(list) ? list : [];
+          const tbody = document.getElementById('attemptList');
+          const empty = document.getElementById('emptyState');
+          if (arr.length === 0) {
+            tbody.innerHTML = '';
+            empty.classList.remove('hidden');
+            return;
+          }
+          empty.classList.add('hidden');
+          tbody.innerHTML = arr.map(a => {
+            const submitted = a.submitted_at ? new Date(a.submitted_at).toLocaleString() : '–';
+            const pct = a.max_score ? Math.round((Number(a.score) / a.max_score) * 100) : 0;
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="px-6 py-4 font-medium text-gray-800">${a.quiz_title || a.quiz}</td>
+                <td class="px-6 py-4 text-gray-600">${a.quiz_category || '–'}</td>
+                <td class="px-6 py-4"><span class="font-semibold">${a.score}/${a.max_score}</span> (${pct}%)</td>
+                <td class="px-6 py-4 text-gray-600">${submitted}</td>
+              </tr>
+            `;
+          }).join('');
+        } catch (e) {
+          document.getElementById('attemptError').textContent = e.message || 'Failed to load attempts';
+          document.getElementById('attemptError').classList.remove('hidden');
+        }
+      }
+      load();
+    })();
+  </script>
+</body>
+</html>

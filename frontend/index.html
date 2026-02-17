@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quizopedia – Report Card Generation | Education & Assessment</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { primary: { 500: '#4f46e5', 600: '#4338ca' }, accent: '#06b6d4' } } } };
+  </script>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 transition-colors" style="font-family: 'Inter', sans-serif;">
+  <script src="/static/js/theme.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', function(){ initTheme(); });</script>
+
+  <header class="sticky top-0 z-50 bg-white/90 dark:bg-gray-900/90 backdrop-blur border-b border-slate-200 dark:border-gray-800">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/" class="text-xl font-bold text-primary-600 dark:text-primary-400">Quizopedia</a>
+      <nav class="flex items-center gap-4">
+        <a href="/#features" class="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">Features</a>
+        <a href="/#about" class="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">About</a>
+        <div id="themeToggleContainer"></div>
+        <a href="/login/" class="btn-primary rounded-lg py-2 px-4 text-sm inline-block">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="relative overflow-hidden gradient-bg dark:gradient-bg-dark py-20 md:py-28 px-4">
+      <div class="max-w-4xl mx-auto text-center relative z-10">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-white drop-shadow-sm">Quizopedia</h1>
+        <p class="text-xl md:text-2xl text-white/95 mt-4 font-medium">Report Card Generation for Education & Assessment</p>
+        <p class="text-white/90 mt-4 max-w-2xl mx-auto">Integrate college exam modules with quizzes, grades, attendance, and reviews—so employers can identify the best candidates.</p>
+        <div class="mt-10 flex flex-wrap justify-center gap-4">
+          <a href="/login/" class="inline-flex items-center px-6 py-3 rounded-xl font-semibold bg-white text-primary-600 shadow-lg hover:bg-gray-100 transition">Get Started</a>
+          <a href="/#features" class="inline-flex items-center px-6 py-3 rounded-xl font-semibold bg-white/20 text-white border border-white/40 hover:bg-white/30 transition">Learn More</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="py-16 md:py-20 px-4 bg-slate-100/50 dark:bg-gray-800/50">
+      <div class="max-w-6xl mx-auto">
+        <h2 class="text-3xl font-bold text-center text-gray-800 dark:text-gray-100 mb-12">Features</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="card-hover p-6 rounded-2xl bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 shadow-sm">
+            <div class="w-12 h-12 rounded-xl bg-primary-500/10 dark:bg-primary-500/20 flex items-center justify-center text-primary-600 dark:text-primary-400 mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100">Quizzes & Assessments</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">Aptitude, reasoning, literacy, and personality tests in one place.</p>
+          </div>
+          <div class="card-hover p-6 rounded-2xl bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 shadow-sm">
+            <div class="w-12 h-12 rounded-xl bg-primary-500/10 dark:bg-primary-500/20 flex items-center justify-center text-primary-600 dark:text-primary-400 mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100">Grade System</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">Automatic scoring and grade calculation for every assessment.</p>
+          </div>
+          <div class="card-hover p-6 rounded-2xl bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 shadow-sm">
+            <div class="w-12 h-12 rounded-xl bg-primary-500/10 dark:bg-primary-500/20 flex items-center justify-center text-primary-600 dark:text-primary-400 mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100">Report Cards</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">Generate report cards from quizzes, attendance, and reviews.</p>
+          </div>
+          <div class="card-hover p-6 rounded-2xl bg-white dark:bg-gray-800 border border-slate-200 dark:border-gray-700 shadow-sm">
+            <div class="w-12 h-12 rounded-xl bg-primary-500/10 dark:bg-primary-500/20 flex items-center justify-center text-primary-600 dark:text-primary-400 mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100">Attendance & Reviews</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">Track punctuality and faculty reviews for better hiring decisions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="py-16 md:py-20 px-4">
+      <div class="max-w-4xl mx-auto text-center">
+        <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-6">About Quizopedia</h2>
+        <p class="text-gray-600 dark:text-gray-400 leading-relaxed">The greatest hurdle for any firm is selecting the ideal applicant. Organizations use aptitude tests, reasoning, literacy exams, and personality assessments to find qualified candidates. Quizopedia connects colleges and exam modules so employers can use student data—results, reviews, and attendance—to assess punctuality and behavior and hire with confidence.</p>
+        <p class="text-gray-500 dark:text-gray-500 mt-4 text-sm">Keywords: Quiz, Grade System, Report, Student, Education, Assessment, Performance</p>
+        <a href="/login/" class="inline-block mt-8 btn-primary rounded-xl py-3 px-8">Sign In</a>
+      </div>
+    </section>
+
+    <footer class="border-t border-slate-200 dark:border-gray-800 bg-slate-100/50 dark:bg-gray-800/50 py-8 px-4">
+      <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+        <span class="font-semibold text-primary-600 dark:text-primary-400">Quizopedia</span>
+        <p class="text-sm text-gray-600 dark:text-gray-400">Report Card Generation for Education & Assessment</p>
+        <a href="/login/" class="text-sm font-medium text-primary-600 dark:text-primary-400 hover:underline">Login</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof renderThemeToggle === 'function') renderThemeToggle('themeToggleContainer');
+    });
+  </script>
+</body>
+</html>

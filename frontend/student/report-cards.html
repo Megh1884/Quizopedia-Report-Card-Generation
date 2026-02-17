@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Cards – Quizopedia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 transition-colors" style="font-family: 'Inter', sans-serif;">
+  <script src="/static/js/theme.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', function(){ initTheme(); });</script>
+  <header class="bg-white dark:bg-gray-900 border-b border-slate-200 dark:border-gray-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/student/" class="text-xl font-bold text-primary-600 dark:text-primary-400">Quizopedia</a>
+      <nav class="flex items-center gap-4">
+        <a href="/student/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">Dashboard</a>
+        <a href="/student/quizzes/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">Quizzes</a>
+        <a href="/student/attempts/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">My Attempts</a>
+        <a href="/student/report-cards/" class="nav-link active px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300">Report Cards</a>
+        <a href="/" class="px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">Home</a>
+        <div id="themeToggleContainer"></div>
+        <span class="text-sm text-gray-500 dark:text-gray-400" id="userName"></span>
+        <button type="button" id="logoutBtn" class="text-sm text-red-600 dark:text-red-400 hover:underline">Logout</button>
+      </nav>
+    </div>
+  </header>
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100">My Report Cards</h1>
+      <button type="button" id="generateBtn" class="btn-primary rounded-lg py-2 px-4">Generate New Report Card</button>
+    </div>
+    <div id="reportError" class="text-red-600 dark:text-red-400 mb-4 hidden"></div>
+    <div id="reportList" class="space-y-6">
+      <p class="text-gray-500">Loading...</p>
+    </div>
+    <div id="emptyState" class="hidden text-center py-12 text-gray-500">
+      No report cards yet. Click "Generate New Report Card" to create one from your quizzes, attendance, and reviews.
+    </div>
+  </main>
+  <script src="/static/js/api.js"></script>
+  <script>
+    (function () {
+      if (!getToken() || !getUser()) { redirectToLogin(); return; }
+      if (getUser().role === 'admin') { window.location.href = '/app/admin/'; return; }
+      document.getElementById('userName').textContent = getUser().first_name || getUser().username;
+      document.getElementById('logoutBtn').addEventListener('click', function () { clearAuth(); window.location.href = '/'; });
+      if (typeof renderThemeToggle === 'function') renderThemeToggle('themeToggleContainer');
+
+      function gradeClass(g) {
+        if (!g) return '';
+        if (g.startsWith('A')) return 'grade-a';
+        if (g.startsWith('B')) return 'grade-b';
+        if (g.startsWith('C')) return 'grade-c';
+        return 'grade-f';
+      }
+
+      async function load() {
+        try {
+          const list = await apiGet('/report-cards/my/');
+          const arr = Array.isArray(list) ? list : [];
+          const container = document.getElementById('reportList');
+          const empty = document.getElementById('emptyState');
+          if (arr.length === 0) {
+            container.innerHTML = '';
+            empty.classList.remove('hidden');
+            return;
+          }
+          empty.classList.add('hidden');
+          container.innerHTML = arr.map(r => {
+            const sum = r.summary_json || {};
+            const date = r.generated_at ? new Date(r.generated_at).toLocaleString() : '–';
+            return `
+              <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in">
+                <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+                  <span class="font-semibold text-gray-800">Report Card</span>
+                  <span class="grade-badge ${gradeClass(r.overall_grade)}">${r.overall_grade || '–'}</span>
+                </div>
+                <div class="p-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                  <div><span class="text-gray-500">Quiz Avg</span><p class="font-medium">${sum.quiz_average_percent != null ? sum.quiz_average_percent + '%' : '–'}</p></div>
+                  <div><span class="text-gray-500">Attendance</span><p class="font-medium">${sum.attendance_percent != null ? sum.attendance_percent + '%' : '–'}</p></div>
+                  <div><span class="text-gray-500">Review Avg</span><p class="font-medium">${sum.review_average != null ? sum.review_average + '/5' : '–'}</p></div>
+                  <div><span class="text-gray-500">Generated</span><p class="font-medium">${date}</p></div>
+                </div>
+                <div class="px-6 pb-6 text-xs text-gray-500">
+                  Quizzes attempted: ${sum.quizzes_attempted != null ? sum.quizzes_attempted : '–'} •
+                  Present: ${sum.present_days != null ? sum.present_days : '–'} •
+                  Late: ${sum.late_days != null ? sum.late_days : '–'}
+                </div>
+              </div>
+            `;
+          }).join('');
+        } catch (e) {
+          document.getElementById('reportError').textContent = e.message || 'Failed to load report cards';
+          document.getElementById('reportError').classList.remove('hidden');
+        }
+      }
+
+      document.getElementById('generateBtn').addEventListener('click', async function () {
+        try {
+          await apiPost('/report-cards/generate/', {});
+          load();
+        } catch (err) {
+          alert(err.message || 'Failed to generate report card');
+        }
+      });
+
+      load();
+    })();
+  </script>
+</body>
+</html>

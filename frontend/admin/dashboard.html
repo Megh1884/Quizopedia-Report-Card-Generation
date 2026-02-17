@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard – Quizopedia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 transition-colors" style="font-family: 'Inter', sans-serif;">
+  <script src="/static/js/theme.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', function(){ initTheme(); });</script>
+  <header class="bg-white dark:bg-gray-900 border-b border-slate-200 dark:border-gray-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/app/admin/" class="text-xl font-bold text-primary-600 dark:text-primary-400">Quizopedia Admin</a>
+      <nav class="flex items-center gap-2">
+        <a href="/app/admin/" class="nav-link active px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300">Dashboard</a>
+        <a href="/app/admin/students/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">Students</a>
+        <a href="/app/admin/quizzes/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">Quizzes</a>
+        <a href="/app/admin/attendance/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">Attendance</a>
+        <a href="/app/admin/reviews/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">Reviews</a>
+        <a href="/app/admin/report-cards/" class="px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">Report Cards</a>
+        <a href="/" class="px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400">Home</a>
+        <a href="/admin/" class="px-3 py-2 text-sm text-gray-500 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400" target="_blank">Django Admin</a>
+        <div id="themeToggleContainer"></div>
+        <span class="text-sm text-gray-500 dark:text-gray-400" id="userName"></span>
+        <button type="button" id="logoutBtn" class="text-sm text-red-600 dark:text-red-400 hover:underline">Logout</button>
+      </nav>
+    </div>
+  </header>
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6">Admin Dashboard</h1>
+    <div id="adminError" class="text-red-600 dark:text-red-400 mb-4 hidden"></div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <a href="/app/admin/students/" class="card-hover block p-6 bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md">
+        <div class="text-primary-600 font-semibold mb-1">Students</div>
+        <div class="text-3xl font-bold text-gray-800" id="statStudents">–</div>
+        <p class="text-sm text-gray-500 mt-1">Registered students</p>
+      </a>
+      <a href="/app/admin/quizzes/" class="card-hover block p-6 bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md">
+        <div class="text-primary-600 font-semibold mb-1">Quizzes</div>
+        <div class="text-3xl font-bold text-gray-800" id="statQuizzes">–</div>
+        <p class="text-sm text-gray-500 mt-1">Assessments</p>
+      </a>
+      <a href="/app/admin/attendance/" class="card-hover block p-6 bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md">
+        <div class="text-primary-600 font-semibold mb-1">Attendance</div>
+        <p class="text-sm text-gray-500 mt-1">Manage records</p>
+      </a>
+      <a href="/app/admin/report-cards/" class="card-hover block p-6 bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md">
+        <div class="text-primary-600 font-semibold mb-1">Report Cards</div>
+        <div class="text-3xl font-bold text-gray-800" id="statReports">–</div>
+        <p class="text-sm text-gray-500 mt-1">Generated reports</p>
+      </a>
+    </div>
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <h2 class="text-lg font-semibold text-gray-800 px-6 py-4 border-b border-slate-200">Quick Links</h2>
+      <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <a href="/app/admin/students/" class="flex items-center p-4 rounded-lg border border-slate-200 hover:border-primary-500 hover:bg-indigo-50 transition">
+          <span class="font-medium text-gray-800">View and manage students</span>
+          <span class="ml-2 text-primary-600">→</span>
+        </a>
+        <a href="/app/admin/quizzes/" class="flex items-center p-4 rounded-lg border border-slate-200 hover:border-primary-500 hover:bg-indigo-50 transition">
+          <span class="font-medium text-gray-800">Create and manage quizzes</span>
+          <span class="ml-2 text-primary-600">→</span>
+        </a>
+        <a href="/app/admin/attendance/" class="flex items-center p-4 rounded-lg border border-slate-200 hover:border-primary-500 hover:bg-indigo-50 transition">
+          <span class="font-medium text-gray-800">Mark attendance</span>
+          <span class="ml-2 text-primary-600">→</span>
+        </a>
+        <a href="/app/admin/reviews/" class="flex items-center p-4 rounded-lg border border-slate-200 hover:border-primary-500 hover:bg-indigo-50 transition">
+          <span class="font-medium text-gray-800">Add student reviews</span>
+          <span class="ml-2 text-primary-600">→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+  <script src="/static/js/api.js"></script>
+  <script>
+    (function () {
+      if (!getToken() || !getUser()) { redirectToLogin(); return; }
+      if (getUser().role !== 'admin') { window.location.href = '/student/'; return; }
+      document.getElementById('userName').textContent = getUser().first_name || getUser().username;
+      document.getElementById('logoutBtn').addEventListener('click', function () { clearAuth(); window.location.href = '/'; });
+      if (typeof renderThemeToggle === 'function') renderThemeToggle('themeToggleContainer');
+      async function load() {
+        try {
+          var students = await apiGet('/admin/students/').catch(function () { return []; });
+          var quizzes = await apiGet('/admin/quizzes/').catch(function () { return []; });
+          var reports = await apiGet('/admin/report-cards/').catch(function () { return []; });
+          document.getElementById('statStudents').textContent = Array.isArray(students) ? students.length : 0;
+          document.getElementById('statQuizzes').textContent = Array.isArray(quizzes) ? quizzes.length : 0;
+          document.getElementById('statReports').textContent = Array.isArray(reports) ? reports.length : 0;
+        } catch (e) {
+          document.getElementById('adminError').textContent = e.message || 'Failed to load dashboard';
+          document.getElementById('adminError').classList.remove('hidden');
+        }
+      }
+      load();
+    })();
+  </script>
+</body>
+</html>

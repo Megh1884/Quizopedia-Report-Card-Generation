@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Take Quiz – Quizopedia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 transition-colors" style="font-family: 'Inter', sans-serif;">
+  <script src="/static/js/theme.js"></script>
+  <script>document.addEventListener('DOMContentLoaded', function(){ initTheme(); });</script>
+  <header class="bg-white dark:bg-gray-900 border-b border-slate-200 dark:border-gray-800 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/student/quizzes/" class="text-xl font-bold text-primary-600 dark:text-primary-400">← Back to Quizzes</a>
+      <div class="flex items-center gap-4">
+        <span class="text-sm text-gray-600 dark:text-gray-400" id="quizTitle">Quiz</span>
+        <span class="text-sm font-medium text-gray-800 dark:text-gray-100" id="timer">00:00</span>
+      </div>
+    </div>
+  </header>
+  <main class="max-w-4xl mx-auto px-4 py-8">
+    <div id="quizError" class="text-red-600 dark:text-red-400 mb-4 hidden"></div>
+    <div id="intro" class="bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm p-8 text-center">
+      <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100" id="introTitle">Loading...</h1>
+      <p class="text-gray-600 dark:text-gray-400 mt-2" id="introDesc"></p>
+      <p class="text-sm text-gray-500 dark:text-gray-500 mt-2"><span id="introQuestions">0</span> questions • <span id="introDuration">0</span> minutes</p>
+      <button type="button" id="startBtn" class="mt-6 btn-primary rounded-lg py-3 px-6">Start Quiz</button>
+    </div>
+    <form id="quizForm" class="hidden space-y-8">
+      <div id="questionsContainer"></div>
+      <div class="flex justify-end">
+        <button type="submit" id="submitBtn" class="btn-primary rounded-lg py-3 px-8">Submit Quiz</button>
+      </div>
+    </form>
+    <div id="result" class="hidden bg-white dark:bg-gray-800 rounded-xl border border-slate-200 dark:border-gray-700 shadow-sm p-8 text-center">
+      <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100">Quiz Submitted</h2>
+      <p class="text-3xl font-bold text-primary-600 dark:text-primary-400 mt-4" id="resultScore">0/0</p>
+      <p class="text-gray-600 dark:text-gray-400 mt-2" id="resultPercent"></p>
+      <a href="/student/attempts/" class="inline-block mt-6 btn-primary rounded-lg py-2 px-6">View My Attempts</a>
+    </div>
+  </main>
+  <script src="/static/js/api.js"></script>
+  <script>
+    (function () {
+      if (!getToken() || !getUser()) { redirectToLogin(); return; }
+      const params = new URLSearchParams(window.location.search);
+      const quizId = params.get('id');
+      if (!quizId) { window.location.href = '/student/quizzes/'; return; }
+
+      let quiz = null;
+      let attempt = null;
+      let attemptId = null;
+      let durationMinutes = 30;
+      let timerInterval = null;
+
+      async function loadQuiz() {
+        try {
+          quiz = await apiGet('/quizzes/' + quizId + '/');
+          document.getElementById('quizTitle').textContent = quiz.title;
+          document.getElementById('introTitle').textContent = quiz.title;
+          document.getElementById('introDesc').textContent = quiz.description || '';
+          document.getElementById('introQuestions').textContent = (quiz.questions || []).length;
+          document.getElementById('introDuration').textContent = quiz.duration_minutes || 30;
+          durationMinutes = quiz.duration_minutes || 30;
+        } catch (e) {
+          document.getElementById('quizError').textContent = e.message || 'Failed to load quiz';
+          document.getElementById('quizError').classList.remove('hidden');
+        }
+      }
+
+      document.getElementById('startBtn').addEventListener('click', async function () {
+        try {
+          const data = await apiPost('/attempts/', { quiz: parseInt(quizId, 10) });
+          attemptId = data.id;
+          attempt = data;
+          document.getElementById('intro').classList.add('hidden');
+          document.getElementById('quizForm').classList.remove('hidden');
+          const questions = quiz.questions || [];
+          const container = document.getElementById('questionsContainer');
+          container.innerHTML = questions.map((q, i) => `
+            <div class="bg-white rounded-xl border border-slate-200 p-6" data-question-id="${q.id}">
+              <p class="font-medium text-gray-800 mb-4">${i + 1}. ${q.text}</p>
+              <div class="space-y-2">
+                ${['A','B','C','D'].filter(l => q['option_' + l.toLowerCase()]).map(l => `
+                  <label class="quiz-option flex items-center p-3 rounded-lg border cursor-pointer">
+                    <input type="radio" name="q_${q.id}" value="${l}" class="mr-3">
+                    <span>${l}. ${q['option_' + l.toLowerCase()]}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `).join('');
+          container.querySelectorAll('label').forEach(lab => {
+            lab.addEventListener('click', function () {
+              this.closest('.bg-white').querySelectorAll('label').forEach(l => l.classList.remove('selected'));
+              this.classList.add('selected');
+            });
+          });
+          startTimer();
+        } catch (e) {
+          alert(e.message || 'Failed to start quiz');
+        }
+      });
+
+      function startTimer() {
+        let remaining = durationMinutes * 60;
+        function update() {
+          const m = Math.floor(remaining / 60);
+          const s = remaining % 60;
+          document.getElementById('timer').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+          if (remaining <= 0) { clearInterval(timerInterval); document.getElementById('quizForm').requestSubmit(); return; }
+          remaining--;
+        }
+        update();
+        timerInterval = setInterval(update, 1000);
+      }
+
+      document.getElementById('quizForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (timerInterval) clearInterval(timerInterval);
+        const form = e.target;
+        const answers = {};
+        form.querySelectorAll('input[type="radio"]:checked').forEach(inp => {
+          const name = inp.name;
+          const qId = name.replace('q_', '');
+          answers[qId] = inp.value;
+        });
+        try {
+          const result = await apiPost('/attempts/' + attemptId + '/submit/', { answers });
+          document.getElementById('quizForm').classList.add('hidden');
+          document.getElementById('result').classList.remove('hidden');
+          document.getElementById('resultScore').textContent = result.score + '/' + result.max_score;
+          const pct = result.max_score ? Math.round((result.score / result.max_score) * 100) : 0;
+          document.getElementById('resultPercent').textContent = pct + '%';
+        } catch (err) {
+          alert(err.message || 'Failed to submit');
+        }
+      });
+
+      loadQuiz();
+    })();
+  </script>
+</body>
+</html>
